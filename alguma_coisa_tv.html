@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alguma Coisa Tv — Estratégia de Canal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --bg4: #262626;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0ede8;
+    --muted: #888078;
+    --faint: #3d3830;
+    --orange: #FF6B2B;
+    --orange-dim: rgba(255,107,43,0.12);
+    --orange-border: rgba(255,107,43,0.3);
+    --purple: #9B91FF;
+    --purple-dim: rgba(155,145,255,0.1);
+    --teal: #3ECFA0;
+    --teal-dim: rgba(62,207,160,0.1);
+    --amber: #F5A623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --pink: #E05C8A;
+    --r: 10px;
+    --r-sm: 6px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; line-height: 1.1; }
+  a { color: inherit; text-decoration: none; }
+
+  /* LAYOUT */
+  .page { max-width: 860px; margin: 0 auto; padding: 0 28px 80px; }
+  section { margin-bottom: 72px; }
+
+  /* COVER */
+  .cover {
+    min-height: 220px;
+    border-bottom: 1px solid var(--border);
+    padding: 56px 0 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,107,43,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cover-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--orange); }
+  .cover h1 { font-size: clamp(42px, 8vw, 72px); font-weight: 800; letter-spacing: -1px; color: var(--text); }
+  .cover h1 span { color: var(--orange); }
+  .cover-sub { font-size: 16px; color: var(--muted); max-width: 540px; line-height: 1.6; }
+  .cover-meta {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .meta-item { font-size: 12px; color: var(--muted); }
+  .meta-item span { color: var(--text); font-weight: 500; }
+
+  /* NAV */
+  .toc {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px 24px;
+    margin-bottom: 64px;
+  }
+  .toc-label { font-size: 10px; font-family: 'DM Mono', monospace; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 14px; }
+  .toc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px; }
+  .toc-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--r-sm);
+    color: var(--muted);
+    font-size: 13px;
+    transition: all .15s;
+  }
+  .toc-link:hover { background: var(--bg3); color: var(--text); }
+  .toc-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--faint); min-width: 22px; }
+
+  /* SECTION HEADER */
+  .sec-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+  .sec-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--orange);
+    background: var(--orange-dim);
+    border: 1px solid var(--orange-border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    margin-top: 4px;
+    white-space: nowrap;
+  }
+  .sec-title { font-size: 28px; font-weight: 800; color: var(--text); }
+  .sec-desc { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.6; max-width: 580px; }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px 24px;
+  }
+  .card + .card { margin-top: 10px; }
+
+  /* QUADROS */
+  .quadro-block {
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .quadro-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .quadro-header:hover { background: var(--bg3); }
+  .q-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .q1-clr { background: rgba(155,145,255,.15); color: var(--purple); border: 1px solid rgba(155,145,255,.25); }
+  .q2-clr { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(62,207,160,.25); }
+  .q3-clr { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,.25); }
+  .quadro-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+  .quadro-tagline { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .quadro-chevron { color: var(--muted); margin-left: 10px; transition: transform .2s; font-size: 12px; }
+  .quadro-body {
+    padding: 0 22px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease, padding .2s;
+  }
+  .quadro-body.open { max-height: 1000px; padding: 20px 22px; }
+  .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .q-stat { background: var(--bg3); border-radius: var(--r-sm); padding: 14px; }
+  .q-stat-val { font-size: 22px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .q-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .q-detail-row { display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 13px; }
+  .q-detail-lbl { color: var(--muted); min-width: 100px; flex-shrink: 0; }
+  .q-detail-val { color: var(--text); line-height: 1.55; }
+
+  /* FORMAT COMPARISON */
+  .fmt-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+  .fmt-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px;
+  }
+  .fmt-card.rec { border-color: var(--purple); background: var(--purple-dim); }
+  .rec-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: rgba(155,145,255,.2);
+    color: var(--purple);
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .fmt-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .fmt-item { font-size: 12px; line-height: 1.5; padding: 5px 0; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+  .fmt-item:last-child { border-bottom: none; }
+  .pro { color: var(--teal); font-weight: 500; flex-shrink: 0; }
+  .con { color: var(--pink); font-weight: 500; flex-shrink: 0; }
+
+  .verdict-box {
+    background: var(--purple-dim);
+    border: 1px solid rgba(155,145,255,.2);
+    border-radius: var(--r);
+    padding: 18px 22px;
+    font-size: 13px;
+    color: #c4c0f0;
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+  .verdict-box strong { color: var(--purple); font-weight: 500; }
+
+  /* CALENDAR */
+  .calendar-grid { display: grid; gap: 6px; }
+  .cal-day {
+    display: grid;
+    grid-template-columns: 52px 10px 1fr;
+    gap: 14px;
+    align-items: start;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 13px 16px;
+  }
+  .cal-day.off { opacity: .45; }
+  .cal-day-name { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); padding-top: 2px; }
+  .cal-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+  .cal-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .cal-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .cal-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .cal-tag { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .t-short { background: var(--purple-dim); color: var(--purple); }
+  .t-long  { background: var(--teal-dim); color: var(--teal); }
+  .t-live  { background: rgba(255,107,43,.1); color: var(--orange); }
+  .t-prod  { background: var(--amber-dim); color: var(--amber); }
+  .t-rest  { background: var(--bg3); color: var(--muted); }
+
+  /* PERSPECTIVES */
+  .persp-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .persp-tab {
+    font-size: 12px;
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .persp-tab.active { background: var(--orange); border-color: var(--orange); color: #fff; font-weight: 500; }
+  .persp-panel { display: none; }
+  .persp-panel.active { display: block; }
+
+  .persp-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+  .p-stat { background: var(--bg3); border-radius: var(--r-sm); padding: 16px; }
+  .p-stat-val { font-size: 26px; font-weight: 800; font-family: 'Syne', sans-serif; color: var(--orange); }
+  .p-stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .q-month-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+  .qm-card { border-radius: var(--r-sm); padding: 14px; }
+  .qm-q1 { background: var(--purple-dim); border: 1px solid rgba(155,145,255,.2); }
+  .qm-q2 { background: var(--teal-dim); border: 1px solid rgba(62,207,160,.2); }
+  .qm-q3 { background: var(--amber-dim); border: 1px solid rgba(245,166,35,.2); }
+  .qm-name { font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+  .qm-q1 .qm-name { color: var(--purple); }
+  .qm-q2 .qm-name { color: var(--teal); }
+  .qm-q3 .qm-name { color: var(--amber); }
+  .qm-num { font-size: 28px; font-weight: 800; font-family: 'Syne', sans-serif; }
+  .qm-q1 .qm-num { color: var(--purple); }
+  .qm-q2 .qm-num { color: var(--teal); }
+  .qm-q3 .qm-num { color: var(--amber); }
+  .qm-unit { font-size: 11px; color: var(--muted); }
+  .qm-desc { font-size: 11px; margin-top: 5px; line-height: 1.4; }
+  .qm-q1 .qm-desc { color: rgba(155,145,255,.7); }
+  .qm-q2 .qm-desc { color: rgba(62,207,160,.7); }
+  .qm-q3 .qm-desc { color: rgba(245,166,35,.7); }
+
+  /* TIMELINE */
+  .tl-block { margin-bottom: 22px; }
+  .tl-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .tl-name { font-size: 13px; font-weight: 500; }
+  .tl-cond { font-size: 11px; color: var(--muted); }
+  .tl-target { margin-left: auto; font-size: 13px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .tl-bar-area { position: relative; height: 32px; }
+  .tl-track { position: absolute; top: 11px; left: 0; right: 0; height: 4px; background: var(--bg4); border-radius: 2px; }
+  .tl-fill { position: absolute; top: 11px; left: 0; height: 4px; border-radius: 2px; }
+  .tl-markers { position: absolute; top: 0; left: 0; right: 0; }
+  .tl-m { position: absolute; transform: translateX(-50%); }
+  .tl-m-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg); margin: 0 auto; margin-top: 5px; }
+  .tl-axis { position: relative; height: 16px; margin-top: 2px; }
+  .tl-albl { position: absolute; transform: translateX(-50%); font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .note-card {
+    background: var(--bg3);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-top: 16px;
+  }
+  .note-card strong { color: var(--text); font-weight: 500; }
+
+  /* EDITING */
+  .edit-steps { display: grid; gap: 8px; }
+  .edit-step {
+    display: flex; gap: 14px; align-items: flex-start;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 14px 16px;
+  }
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .sn-purple { background: var(--purple-dim); color: var(--purple); }
+  .sn-teal   { background: var(--teal-dim); color: var(--teal); }
+  .sn-orange { background: var(--orange-dim); color: var(--orange); }
+  .sn-amber  { background: var(--amber-dim); color: var(--amber); }
+  .sn-pink   { background: rgba(224,92,138,.1); color: var(--pink); }
+  .step-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .step-desc  { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+  /* TRACTION */
+  .traction-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .traction-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px;
+  }
+  .tc-icon { font-size: 20px; margin-bottom: 10px; }
+  .tc-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .tc-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .tc-desc strong { color: var(--text); font-weight: 500; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-brand { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; }
+  .footer-brand span { color: var(--orange); }
+  .footer-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* highlight pill */
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+  .pill-orange { background: var(--orange-dim); color: var(--orange); }
+  .pill-purple { background: var(--purple-dim); color: var(--purple); }
+  .pill-teal   { background: var(--teal-dim); color: var(--teal); }
+  .pill-amber  { background: var(--amber-dim); color: var(--amber); }
+
+  @media (max-width: 600px) {
+    .fmt-grid, .q-month-grid { grid-template-columns: 1fr; }
+    .persp-stats { grid-template-columns: 1fr 1fr; }
+    .cover h1 { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- COVER -->
+  <header class="cover">
+    <div class="cover-eyebrow">Estratégia de canal · 2025–2026</div>
+    <h1>Alguma<br><span>Coisa Tv</span></h1>
+    <p class="cover-sub">Plano completo de conteúdo para os 3 quadros do canal — O Rolê, Batalha e Studio Session — com formato, cadência de gravações e projeção de monetização em 3 plataformas.</p>
+    <div class="cover-meta">
+      <div class="meta-item">Plataformas: <span>YouTube · Instagram · TikTok</span></div>
+      <div class="meta-item">Quadros ativos: <span>3</span></div>
+      <div class="meta-item">Nicho: <span>Entretenimento jovem · Rap · Cultura urbana</span></div>
+    </div>
+  </header>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <p class="toc-label">Conteúdo</p>
+    <div class="toc-grid">
+      <a href="#conceito" class="toc-link"><span class="toc-num">01</span> Conceito e identidade</a>
+      <a href="#quadros" class="toc-link"><span class="toc-num">02</span> Os 3 quadros</a>
+      <a href="#studio" class="toc-link"><span class="toc-num">03</span> Formato Studio Session</a>
+      <a href="#calendario" class="toc-link"><span class="toc-num">04</span> Calendário editorial</a>
+      <a href="#plano" class="toc-link"><span class="toc-num">05</span> Plano de gravações</a>
+      <a href="#monetizacao" class="toc-link"><span class="toc-num">06</span> Monetização</a>
+      <a href="#edicao" class="toc-link"><span class="toc-num">07</span> Edição dinâmica</a>
+      <a href="#tracao" class="toc-link"><span class="toc-num">08</span> Tração rápida</a>
+    </div>
+  </nav>
+
+  <!-- 01 CONCEITO -->
+  <section id="conceito">
+    <div class="sec-header">
+      <span class="sec-num">01</span>
+      <div>
+        <h2 class="sec-title">Conceito e identidade</h2>
+        <p class="sec-desc">Canal de entretenimento jovem com raízes na cultura urbana brasileira. O ponto de diferença é a produção cinematográfica num conteúdo que a maioria consome de forma amadora.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px">O <strong style="color:var(--text)">Alguma Coisa Tv</strong> vive onde o público jovem está — na batalha de rima, no rolê de fim de semana, no estúdio às três da manhã. O canal não fala <em>sobre</em> essa cultura; ele <em>está dentro</em> dela. Câmera na mão, edição que prende, sem filtro.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:6px">FORMATO-BASE</p>
+          <p style="font-size:13px;color:var(--text)">Vlog documental urbano com edição dinâmica e entrevistas espontâneas</p>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:6px">PÚBLICO</p>
+          <p style="font-size:13px;color:var(--text)">15–28 anos, fãs de rap e cultura de rua, consumidores de conteúdo no celular</p>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:6px">DIFERENCIAL</p>
+          <p style="font-size:13px;color:var(--text)">Produção visual acima da média do nicho. Corte no beat, texto cinético, câmera com intenção</p>
+        </div>
+        <div style="background:var(--bg3);border-radius:var(--r-sm);padding:14px">
+          <p style="font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);margin-bottom:6px">LÓGICA</p>
+          <p style="font-size:13px;color:var(--text)">1 dia de saída = 1 semana de conteúdo. Vídeo longo + 2–3 Shorts por gravação</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 QUADROS -->
+  <section id="quadros">
+    <div class="sec-header">
+      <span class="sec-num">02</span>
+      <div>
+        <h2 class="sec-title">Os 3 quadros</h2>
+        <p class="sec-desc">Cada quadro tem identidade, formato e frequência próprios — mas todos vivem no mesmo universo e se alimentam. Clique para expandir.</p>
+      </div>
+    </div>
+
+    <!-- Q1 -->
+    <div class="quadro-block">
+      <div class="quadro-header" onclick="toggleQ('q1')">
+        <span class="q-badge q1-clr">Quadro 01</span>
+        <span class="quadro-title" style="color:var(--purple)">O Rolê</span>
+        <span class="quadro-tagline">Vlog de saída — show, sarau, feira, balada</span>
+        <span class="quadro-chevron" id="q1-chev">▼</span>
+      </div>
+      <div class="quadro-body" id="q1-body">
+        <div class="q-grid">
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--purple)">1–4×</p><p class="q-stat-lbl">saídas por mês</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--purple)">8–18 min</p><p class="q-stat-lbl">duração do vídeo</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--purple)">2–3</p><p class="q-stat-lbl">Shorts por saída</p></div>
+        </div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Formato</span><span class="q-detail-val">Vlog editado. Câmera na mão, cortes rápidos, som ambiente do evento, entrevistas espontâneas com transeuntes. Sem roteiro — a espontaneidade é o produto.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Onde gravar</span><span class="q-detail-val">Show de rap, sarau, feira cultural, batalha de rima, balada de hip-hop, calçadão. Qualquer lugar onde o público jovem estiver presente.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Entrevistas</span><span class="q-detail-val">Aborda pessoas no evento com perguntas que dividem opiniões: "qual o melhor MC do Brasil?", "esse show valeu o ingresso?", "o que a cena de rap falta hoje?". Respostas inusitadas viram Shorts.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Edição</span><span class="q-detail-val">Abre no momento mais forte, não no começo cronológico. B-roll do evento intercalado com entrevistas. Som ambiente como trilha emocional. Corta todo silêncio e hesitação.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Identidade</span><span class="q-detail-val">O canal está presente onde o público está. Essa presença constante cria autoridade de cena antes mesmo de ter grande audiência.</span></div>
+      </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="quadro-block">
+      <div class="quadro-header" onclick="toggleQ('q2')">
+        <span class="q-badge q2-clr">Quadro 02</span>
+        <span class="quadro-title" style="color:var(--teal)">Batalha</span>
+        <span class="quadro-tagline">Cobertura cinematográfica de batalha de rima</span>
+        <span class="quadro-chevron" id="q2-chev">▼</span>
+      </div>
+      <div class="quadro-body" id="q2-body">
+        <div class="q-grid">
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--teal)">1–3×</p><p class="q-stat-lbl">batalhas por mês</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--teal)">10–20 min</p><p class="q-stat-lbl">cobertura completa</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--teal)">3–4</p><p class="q-stat-lbl">Shorts por batalha</p></div>
+        </div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Formato</span><span class="q-detail-val">Cobertura documental da batalha com edição cinematográfica: zoom nos MCs, cortes no beat, texto cinético nos versos mais fortes, reações da plateia como segundo personagem.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Estrutura</span><span class="q-detail-val">Pré-batalha (apresentação dos MCs, clima do local) → batalha editada completa → entrevista pós-batalha com os competidores. A entrevista pode virar vídeo separado de 5–10 min.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Edição</span><span class="q-detail-val">Corte no beat — nunca fora do tempo. Texto cinético nos 2–3 versos mais agressivos. Plateia cortada como reação. Thumbnail com os dois MCs encarando, expressão intensa, nunca pose sorrindo.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Shorts gerados</span><span class="q-detail-val">O verso mais forte da batalha · A reação mais expressiva da plateia · A polêmica da entrevista pós-batalha · Bastidor antes de começar.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Collab</span><span class="q-detail-val">Procurar organizadores de batalha regionais (Liga Evolutiva, Batalha do Mercadão, Batalha da Aldeia) e oferecer cobertura profissional de graça no começo. Você entrega valor, eles te dão acesso e audiência.</span></div>
+      </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="quadro-block">
+      <div class="quadro-header" onclick="toggleQ('q3')">
+        <span class="q-badge q3-clr">Quadro 03</span>
+        <span class="quadro-title" style="color:var(--amber)">Studio Session</span>
+        <span class="quadro-tagline">Bastidores do processo criativo — live-to-clips</span>
+        <span class="quadro-chevron" id="q3-chev">▼</span>
+      </div>
+      <div class="quadro-body" id="q3-body">
+        <div class="q-grid">
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--amber)">1–2×</p><p class="q-stat-lbl">sessões por mês</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--amber)">45–60 min</p><p class="q-stat-lbl">duração da live</p></div>
+          <div class="q-stat"><p class="q-stat-val" style="color:var(--amber)">3</p><p class="q-stat-lbl">Shorts por sessão</p></div>
+        </div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Formato</span><span class="q-detail-val"><strong style="color:var(--amber)">Live-to-clips</strong>: entra ao vivo na parte mais quente da sessão (45–60 min), depois edita o VOD tirando tempo morto, adicionando cortes e texto cinético. O vídeo editado vira o conteúdo do canal.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">O que mostrar</span><span class="q-detail-val">MC ouvindo o beat pela primeira vez · O flow nascendo ao vivo · Beatmaker construindo a batida · A decisão criativa acontecendo. Nunca mostrar setup técnico ou tempo de espera.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Estrutura</span><span class="q-detail-val">Antes: combinar com o artista o "gancho" que vai para a live. Live: 45–60 min só das partes quentes. Vídeo editado: 8–15 min sem tempo morto. Shorts: 3 cortes dos momentos mais brutos.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Frequência</span><span class="q-detail-val">Quinzenal no começo — exige acesso e relação com artistas. Comece construindo esses relacionamentos antes de ligar a câmera.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Produção</span><span class="q-detail-val">Uma sessão de 2h de gravação gera: 1 live (engajamento em tempo real) + 1 vídeo editado (8–15 min) + 3 Shorts (verso nascendo, beat revelado, bastidor). Custo de produção baixo, valor de conteúdo alto.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 FORMATO STUDIO -->
+  <section id="studio">
+    <div class="sec-header">
+      <span class="sec-num">03</span>
+      <div>
+        <h2 class="sec-title">Formato do Studio Session</h2>
+        <p class="sec-desc">Por que live-to-clips é a escolha certa entre as três opções de formato.</p>
+      </div>
+    </div>
+    <div class="fmt-grid">
+      <div class="fmt-card">
+        <p class="fmt-title">Só vlog editado</p>
+        <div class="fmt-item"><span class="pro">+</span><span>Qualidade total de edição</span></div>
+        <div class="fmt-item"><span class="pro">+</span><span>Conta a história certa</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Zero urgência ou ao vivo</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Sem engajamento em tempo real</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Mais trabalho de pós-produção</span></div>
+      </div>
+      <div class="fmt-card rec">
+        <span class="rec-tag">RECOMENDADO</span>
+        <p class="fmt-title" style="color:var(--purple)">Live-to-clips</p>
+        <div class="fmt-item"><span class="pro">+</span><span>Live cria urgência e comunidade</span></div>
+        <div class="fmt-item"><span class="pro">+</span><span>A gravação vira o vlog editado</span></div>
+        <div class="fmt-item"><span class="pro">+</span><span>Gera Shorts de cenas cruas</span></div>
+        <div class="fmt-item"><span class="pro">+</span><span>Uma saída, três produtos distintos</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Exige estrutura mínima para live</span></div>
+      </div>
+      <div class="fmt-card">
+        <p class="fmt-title">Só live</p>
+        <div class="fmt-item"><span class="pro">+</span><span>Máxima autenticidade</span></div>
+        <div class="fmt-item"><span class="pro">+</span><span>Custo zero de pós-produção</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Conteúdo morre após a live</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Sem controle editorial</span></div>
+        <div class="fmt-item"><span class="con">−</span><span>Tempo morto visível ao público</span></div>
+      </div>
+    </div>
+    <div class="verdict-box">
+      <strong>Como funciona na prática:</strong> você entra ao vivo na parte mais interessante da sessão — o MC jogando o flow pela primeira vez, o beatmaker revelando o beat, a decisão criativa acontecendo. A live dura 45–60 min com só as partes quentes. Depois, você edita o VOD cortando os tempos mortos e adicionando texto cinético e b-roll. Isso vira o vídeo do canal. Os 3 momentos mais brutos viram Shorts. <strong>Uma sessão de 2h gera live + vídeo editado + 3 Shorts.</strong>
+    </div>
+  </section>
+
+  <!-- 04 CALENDÁRIO -->
+  <section id="calendario">
+    <div class="sec-header">
+      <span class="sec-num">04</span>
+      <div>
+        <h2 class="sec-title">Calendário editorial semanal</h2>
+        <p class="sec-desc">Modelo de semana tipo para fase de tração (3–8 meses). Cada saída de fim de semana alimenta os posts da semana inteira.</p>
+      </div>
+    </div>
+    <div class="calendar-grid">
+      <div class="cal-day">
+        <span class="cal-day-name">SEG</span>
+        <div class="cal-dot" style="background:var(--purple)"></div>
+        <div>
+          <p class="cal-title">Short de abertura — entrevista inusitada</p>
+          <p class="cal-desc">O momento mais engraçado ou surpreendente da saída do fim de semana. 30–45s, legenda, corte seco. Postar até 18h.</p>
+          <div class="cal-tags"><span class="cal-tag t-short">Short</span></div>
+        </div>
+      </div>
+      <div class="cal-day">
+        <span class="cal-day-name">TER</span>
+        <div class="cal-dot" style="background:var(--teal)"></div>
+        <div>
+          <p class="cal-title">Pós-rolê — entrevista íntima com MC</p>
+          <p class="cal-desc">Vídeo médio (5–10 min). Câmera perto, pergunta que gera opinião. Ex: "quem é o melhor MC da sua geração?"</p>
+          <div class="cal-tags"><span class="cal-tag t-long">Vídeo médio</span></div>
+        </div>
+      </div>
+      <div class="cal-day">
+        <span class="cal-day-name">QUA</span>
+        <div class="cal-dot" style="background:var(--teal)"></div>
+        <div>
+          <p class="cal-title">Vídeo principal — batalha ou vlog do rolê</p>
+          <p class="cal-desc">Vídeo âncora da semana (10–20 min). Batalha com edição cinematográfica OU montagem do rolê com entrevistas e atmosfera do evento.</p>
+          <div class="cal-tags"><span class="cal-tag t-long">Vídeo longo</span></div>
+        </div>
+      </div>
+      <div class="cal-day">
+        <span class="cal-day-name">QUI</span>
+        <div class="cal-dot" style="background:var(--purple)"></div>
+        <div>
+          <p class="cal-title">Short do melhor momento do vídeo de quarta</p>
+          <p class="cal-desc">Usa os comentários como pesquisa: qual trecho a galera mais citou? Esse trecho vira o Short do dia.</p>
+          <div class="cal-tags"><span class="cal-tag t-short">Short</span></div>
+        </div>
+      </div>
+      <div class="cal-day">
+        <span class="cal-day-name">SEX</span>
+        <div class="cal-dot" style="background:var(--amber)"></div>
+        <div>
+          <p class="cal-title">Saída / gravação do fim de semana</p>
+          <p class="cal-desc">Dia de campo. Show, festa, sarau, batalha — onde o público jovem estiver. Câmera na mão, sem roteiro. Gravar o máximo de material bruto.</p>
+          <div class="cal-tags"><span class="cal-tag t-prod">Produção</span></div>
+        </div>
+      </div>
+      <div class="cal-day">
+        <span class="cal-day-name">SAB</span>
+        <div class="cal-dot" style="background:var(--orange)"></div>
+        <div>
+          <p class="cal-title">Live quinzenal — Studio Session ou freestyle</p>
+          <p class="cal-desc">30–60 min ao vivo. Alternada: uma semana é Studio Session, outra é batalha de freestyle com votação no chat.</p>
+          <div class="cal-tags"><span class="cal-tag t-live">Live</span></div>
+        </div>
+      </div>
+      <div class="cal-day off">
+        <span class="cal-day-name">DOM</span>
+        <div class="cal-dot" style="background:var(--muted)"></div>
+        <div>
+          <p class="cal-title">Descanso + planejamento</p>
+          <p class="cal-desc">Analisar métricas da semana: qual Short reteve mais? Qual vídeo trouxe mais inscritos? Isso define o foco da semana seguinte.</p>
+          <div class="cal-tags"><span class="cal-tag t-rest">Descanso</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 PLANO DE GRAVAÇÕES -->
+  <section id="plano">
+    <div class="sec-header">
+      <span class="sec-num">05</span>
+      <div>
+        <h2 class="sec-title">Plano de gravações por mês</h2>
+        <p class="sec-desc">Três perspectivas realistas de produção. Selecione a que corresponde à sua realidade atual.</p>
+      </div>
+    </div>
+    <div class="persp-tabs">
+      <button class="persp-tab" onclick="setP('low')">Baixo — começando</button>
+      <button class="persp-tab active" onclick="setP('mid')">Médio — engrenado</button>
+      <button class="persp-tab" onclick="setP('high')">Grande — acelerado</button>
+    </div>
+
+    <div class="persp-panel" id="pp-low">
+      <div class="persp-stats">
+        <div class="p-stat"><p class="p-stat-val">3–4</p><p class="p-stat-lbl">gravações/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">10–14</p><p class="p-stat-lbl">posts/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">2–3h</p><p class="p-stat-lbl">edição/semana</p></div>
+      </div>
+      <div class="q-month-grid">
+        <div class="qm-card qm-q1"><p class="qm-name">O Rolê</p><p class="qm-num">1<span style="font-size:14px"> ×</span></p><p class="qm-unit">saída por mês</p><p class="qm-desc">1 evento coberto. Rende 1 vlog + 2 Shorts.</p></div>
+        <div class="qm-card qm-q2"><p class="qm-name">Batalha</p><p class="qm-num">1<span style="font-size:14px"> ×</span></p><p class="qm-unit">batalha por mês</p><p class="qm-desc">1 cobertura quando houver batalha na cidade.</p></div>
+        <div class="qm-card qm-q3"><p class="qm-name">Studio Session</p><p class="qm-num">1<span style="font-size:14px"> ×</span></p><p class="qm-unit">sessão por mês</p><p class="qm-desc">Quinzenal a mensal. Foco em construir acesso.</p></div>
+      </div>
+      <div class="card">
+        <div class="q-detail-row"><span class="q-detail-lbl">Distribuição</span><span class="q-detail-val"><span class="pill pill-teal">YouTube</span> 1 vídeo longo/semana + 1–2 Shorts. <span class="pill pill-purple">Instagram</span><span class="pill pill-orange">TikTok</span> repost dos mesmos Shorts.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Equipe</span><span class="q-detail-val">Só você. Gravar, editar, postar. Exige organização, não equipe.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Foco</span><span class="q-detail-val">Qualidade acima de quantidade. Um vídeo bem editado vale mais que quatro corridos.</span></div>
+      </div>
+    </div>
+
+    <div class="persp-panel active" id="pp-mid">
+      <div class="persp-stats">
+        <div class="p-stat"><p class="p-stat-val">5–6</p><p class="p-stat-lbl">gravações/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">22–28</p><p class="p-stat-lbl">posts/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">5–7h</p><p class="p-stat-lbl">edição/semana</p></div>
+      </div>
+      <div class="q-month-grid">
+        <div class="qm-card qm-q1"><p class="qm-name">O Rolê</p><p class="qm-num">2<span style="font-size:14px"> ×</span></p><p class="qm-unit">saídas por mês</p><p class="qm-desc">2 eventos. Rende 2 vlogs + 4–6 Shorts.</p></div>
+        <div class="qm-card qm-q2"><p class="qm-name">Batalha</p><p class="qm-num">2<span style="font-size:14px"> ×</span></p><p class="qm-unit">batalhas por mês</p><p class="qm-desc">2 coberturas. Começa a buscar batalhas fora da cidade.</p></div>
+        <div class="qm-card qm-q3"><p class="qm-name">Studio Session</p><p class="qm-num">1–2<span style="font-size:14px"> ×</span></p><p class="qm-unit">sessões por mês</p><p class="qm-desc">Live quinzenal consolidada.</p></div>
+      </div>
+      <div class="card">
+        <div class="q-detail-row"><span class="q-detail-lbl">Distribuição</span><span class="q-detail-val"><span class="pill pill-teal">YouTube</span> 2 vídeos longos/semana + 2–3 Shorts. <span class="pill pill-purple">Instagram</span><span class="pill pill-orange">TikTok</span> Shorts a cada 2 dias.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Equipe</span><span class="q-detail-val">Ideal: 1 cinegrafista parceiro. Câmera + celular. Divide gravação, você edita.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Foco</span><span class="q-detail-val">Consistência + 1 collab por mês com MC ou organizador de batalha para expandir alcance.</span></div>
+      </div>
+    </div>
+
+    <div class="persp-panel" id="pp-high">
+      <div class="persp-stats">
+        <div class="p-stat"><p class="p-stat-val">9–10</p><p class="p-stat-lbl">gravações/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">42–52</p><p class="p-stat-lbl">posts/mês</p></div>
+        <div class="p-stat"><p class="p-stat-val">12–15h</p><p class="p-stat-lbl">edição/semana</p></div>
+      </div>
+      <div class="q-month-grid">
+        <div class="qm-card qm-q1"><p class="qm-name">O Rolê</p><p class="qm-num">4<span style="font-size:14px"> ×</span></p><p class="qm-unit">saídas por mês</p><p class="qm-desc">Semanal. Todo fim de semana coberto.</p></div>
+        <div class="qm-card qm-q2"><p class="qm-name">Batalha</p><p class="qm-num">3<span style="font-size:14px"> ×</span></p><p class="qm-unit">batalhas por mês</p><p class="qm-desc">Cidade + região. 1 batalha grande por mês.</p></div>
+        <div class="qm-card qm-q3"><p class="qm-name">Studio Session</p><p class="qm-num">2<span style="font-size:14px"> ×</span></p><p class="qm-unit">sessões por mês</p><p class="qm-desc">2 sessões quinzenais. 1 delas ao vivo.</p></div>
+      </div>
+      <div class="card">
+        <div class="q-detail-row"><span class="q-detail-lbl">Distribuição</span><span class="q-detail-val"><span class="pill pill-teal">YouTube</span> 3–4 vídeos/semana + Shorts quase diários. <span class="pill pill-purple">Instagram</span><span class="pill pill-orange">TikTok</span> Short todo dia.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Equipe</span><span class="q-detail-val">Mínimo 2 pessoas dedicadas: 1 câmera/direção + 1 editor. Sem equipe, esse ritmo não sustenta.</span></div>
+        <div class="q-detail-row"><span class="q-detail-lbl">Foco</span><span class="q-detail-val">Volume + qualidade + 2 collabs/mês. 1 batalha grande fora da cidade para expandir geograficamente.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 MONETIZAÇÃO -->
+  <section id="monetizacao">
+    <div class="sec-header">
+      <span class="sec-num">06</span>
+      <div>
+        <h2 class="sec-title">Linha do tempo de monetização</h2>
+        <p class="sec-desc">Projeção realista por plataforma nas 3 perspectivas de produção. Selecione abaixo para visualizar.</p>
+      </div>
+    </div>
+
+    <div class="persp-tabs" id="mono-tabs">
+      <button class="persp-tab" onclick="setMono('low')">Baixo</button>
+      <button class="persp-tab active" onclick="setMono('mid')">Médio</button>
+      <button class="persp-tab" onclick="setMono('high')">Grande</button>
+    </div>
+
+    <div id="mono-content" class="card"></div>
+  </section>
+
+  <!-- 07 EDIÇÃO -->
+  <section id="edicao">
+    <div class="sec-header">
+      <span class="sec-num">07</span>
+      <div>
+        <h2 class="sec-title">Edição dinâmica</h2>
+        <p class="sec-desc">Os princípios que separam o canal de todos os outros que cobrem a mesma cena com edição amadora.</p>
+      </div>
+    </div>
+
+    <p style="font-size:12px;font-family:'DM Mono',monospace;color:var(--orange);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">Entrevista de rua / vlog de rolê</p>
+    <div class="edit-steps" style="margin-bottom:24px">
+      <div class="edit-step"><span class="step-num sn-purple">1</span><div><p class="step-title">Abre no momento mais forte, não no começo cronológico</p><p class="step-desc">Primeira cena já é a resposta mais inusitada ou a reação mais explosiva. O contexto vem depois — a atenção é capturada nos 3 primeiros segundos ou perdida.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-teal">2</span><div><p class="step-title">Corta silêncios e hesitações sem piedade</p><p class="step-desc">Entrevista de rua tem muito "é..." e pausa longa. Corta tudo. O ritmo da edição comunica energia antes mesmo da pessoa falar algo interessante.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-orange">3</span><div><p class="step-title">Texto na tela amplifica — nunca repete</p><p class="step-desc">Quando a pessoa fala algo forte, o texto entra. Mas nunca transcreve o que ela disse — usa o texto para comentar, ironizar ou reforçar. Fonte grossa, contraste alto.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-amber">4</span><div><p class="step-title">B-roll do evento intercalado com entrevistas</p><p class="step-desc">Cenas do evento (multidão, palco, rua, grafite, atmosfera) entre as entrevistas. Situa quem assiste e torna o vídeo mais imersivo.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-pink">5</span><div><p class="step-title">Som ambiente como trilha emocional</p><p class="step-desc">Não abafa o som do rolê — um show ao fundo, o beat do sarau. O ambiente é parte do produto e comunica presença genuína.</p></div></div>
+    </div>
+
+    <p style="font-size:12px;font-family:'DM Mono',monospace;color:var(--teal);letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px">Batalha de rima</p>
+    <div class="edit-steps">
+      <div class="edit-step"><span class="step-num sn-purple">1</span><div><p class="step-title">Corte no beat — nunca fora do tempo</p><p class="step-desc">Cada corte de câmera deve cair na batida. Editar batalha off-beat mata a energia do rap, mesmo que o verso seja forte.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-teal">2</span><div><p class="step-title">Texto cinético nos versos mais fortes</p><p class="step-desc">Os 2–3 versos mais agressivos ganham texto aparecendo na tela em tempo real. Quem não entendeu na audição lê na tela. Isso viraliza.</p></div></div>
+      <div class="edit-step"><span class="step-num sn-orange">3</span><div><p class="step-title">Plateia como segundo personagem</p><p class="step-desc">Corte rápido para o rosto de quem reagiu — olho arregalado, sorriso, mão na cabeça. A plateia valida o verso e amplifica o impacto emocional.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 08 TRAÇÃO -->
+  <section id="tracao">
+    <div class="sec-header">
+      <span class="sec-num">08</span>
+      <div>
+        <h2 class="sec-title">Tração rápida</h2>
+        <p class="sec-desc">Os atalhos reais de crescimento para o nicho de cultura urbana no Brasil.</p>
+      </div>
+    </div>
+    <div class="traction-grid">
+      <div class="traction-card">
+        <div class="tc-icon">🗺️</div>
+        <p class="tc-title">Mapeie os rolês da cidade</p>
+        <p class="tc-desc">Feira cultural, show de rap, batalha de rima, sarau, festa universitária, balada de hip-hop. Crie uma lista de eventos recorrentes. <strong>Cada saída = 4–5 posts.</strong> Presença constante cria reputação antes do canal crescer.</p>
+      </div>
+      <div class="traction-card">
+        <div class="tc-icon">🤝</div>
+        <p class="tc-title">Collab é o atalho</p>
+        <p class="tc-desc">Aborde organizadores de batalha e MCs locais oferecendo gravar de graça. <strong>Você entrega produção profissional, eles te dão acesso e audiência.</strong> No começo, o serviço é a moeda de troca.</p>
+      </div>
+      <div class="traction-card">
+        <div class="tc-icon">📲</div>
+        <p class="tc-title">Shorts como motor de descoberta</p>
+        <p class="tc-desc">O algoritmo distribui Shorts para fora da base de inscritos. É o único formato que coloca o canal na frente de quem nunca te viu. <strong>Reposte os mesmos no TikTok e Reels no mesmo dia, sem marca d'água.</strong></p>
+      </div>
+      <div class="traction-card">
+        <div class="tc-icon">🎯</div>
+        <p class="tc-title">Pergunta que gera discussão</p>
+        <p class="tc-desc">Na descrição ou no final do vídeo, deixe uma pergunta que divide opiniões. <strong>Comentário aceso mantém o vídeo sendo distribuído por dias</strong> após a postagem.</p>
+      </div>
+      <div class="traction-card">
+        <div class="tc-icon">📊</div>
+        <p class="tc-title">Métricas guiam o formato</p>
+        <p class="tc-desc">Nas primeiras 8 semanas, varie os formatos. Depois de 2 meses, <strong>olhe qual formato teve maior retenção e mais inscritos gerados</strong> — esse formato recebe mais investimento de produção.</p>
+      </div>
+      <div class="traction-card">
+        <div class="tc-icon">💬</div>
+        <p class="tc-title">Responda nas primeiras 2h</p>
+        <p class="tc-desc">O algoritmo lê engajamento logo após a postagem como sinal de distribuição. <strong>Responder os primeiros comentários nas 2h seguintes ao post</strong> aumenta o alcance orgânico do vídeo.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">Alguma <span>Coisa</span> Tv</div>
+    <div class="footer-meta">Estratégia de Canal · Documento de referência · 2025–2026</div>
+  </footer>
+
+</div>
+
+<script>
+// Accordion
+function toggleQ(id) {
+  const body = document.getElementById(id+'-body');
+  const chev = document.getElementById(id+'-chev');
+  const open = body.classList.toggle('open');
+  chev.textContent = open ? '▲' : '▼';
+}
+
+// Perspectives plan
+function setP(p) {
+  document.querySelectorAll('.persp-panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('pp-'+p).classList.add('active');
+  document.querySelectorAll('#plano .persp-tab').forEach((b,i) => {
+    b.classList.toggle('active', ['low','mid','high'][i] === p);
+  });
+}
+
+// Monetization
+const monoData = {
+  low: {
+    note: '<strong>Perspectiva realista:</strong> a primeira renda costuma vir de <strong>permuta ou cachê de marca pequena via direct no Instagram</strong> — não de AdSense. Use o YouTube como portfólio, TikTok como motor de crescimento.',
+    platforms: [
+      { name: 'YouTube', color: '#E24B4A', cond: '1k inscritos + 4k h assistidos', month: 22, max: 30 },
+      { name: 'Instagram', color: '#D4537E', cond: '5k seguidores — 1º brand deal', month: 16, max: 30 },
+      { name: 'TikTok', color: '#9B91FF', cond: '10k seguidores — Creator Fund', month: 12, max: 30 },
+    ]
+  },
+  mid: {
+    note: '<strong>Perspectiva realista:</strong> a <strong>monetização real nesse ritmo vem de brand deal de nicho</strong> — marca de roupa, tênis, acessório de estúdio — via Instagram/TikTok. YouTube AdSense começa a partir do mês 13.',
+    platforms: [
+      { name: 'YouTube', color: '#E24B4A', cond: '1k inscritos + 4k h assistidos', month: 13, max: 30 },
+      { name: 'Instagram', color: '#D4537E', cond: '5k seguidores — 1º brand deal', month: 9, max: 30 },
+      { name: 'TikTok', color: '#9B91FF', cond: '10k seguidores — Creator Fund', month: 6, max: 30 },
+    ]
+  },
+  high: {
+    note: '<strong>Perspectiva realista:</strong> com esse volume a <strong>monetização começa mista</strong> — AdSense + brand deal + cachê de cobertura de batalha. Às vezes quem paga primeiro é um organizador de batalha que quer cobertura profissional.',
+    platforms: [
+      { name: 'YouTube', color: '#E24B4A', cond: '1k inscritos + 4k h assistidos', month: 7, max: 30 },
+      { name: 'Instagram', color: '#D4537E', cond: '5k seguidores — 1º brand deal', month: 4, max: 30 },
+      { name: 'TikTok', color: '#9B91FF', cond: '10k seguidores — Creator Fund', month: 3, max: 30 },
+    ]
+  }
+};
+
+const MONTHS = [0,3,6,9,12,15,18,21,24,27,30];
+
+function renderMono(p) {
+  const d = monoData[p];
+  const tls = d.platforms.map(plt => {
+    const pct = (plt.month / plt.max * 100).toFixed(1);
+    const markers = MONTHS.map(m => {
+      const left = (m / plt.max * 100).toFixed(1);
+      return `<div class="tl-m" style="left:${left}%"><div class="tl-m-dot" style="background:${m <= plt.month ? plt.color : 'var(--bg4)'}"></div></div>`;
+    }).join('');
+    const axis = MONTHS.map(m => {
+      const left = (m / plt.max * 100).toFixed(1);
+      return `<span class="tl-albl" style="left:${left}%">${m === 0 ? 'hoje' : m+'m'}</span>`;
+    }).join('');
+    return `<div class="tl-block">
+      <div class="tl-header">
+        <div class="tl-dot" style="background:${plt.color}"></div>
+        <span class="tl-name">${plt.name}</span>
+        <span class="tl-cond">— ${plt.cond}</span>
+        <span class="tl-target" style="color:${plt.color}">mês ${plt.month}</span>
+      </div>
+      <div class="tl-bar-area">
+        <div class="tl-track"></div>
+        <div class="tl-fill" style="width:${pct}%;background:${plt.color}"></div>
+        <div class="tl-markers">${markers}</div>
+      </div>
+      <div class="tl-axis">${axis}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('mono-content').innerHTML = tls + `<div class="note-card">${d.note}</div>`;
+}
+
+function setMono(p) {
+  document.querySelectorAll('#mono-tabs .persp-tab').forEach((b,i) => {
+    b.classList.toggle('active', ['low','mid','high'][i] === p);
+  });
+  renderMono(p);
+}
+
+// Init
+renderMono('mid');
+</script>
+</body>
+</html>
